@@ -12,7 +12,39 @@ Aprire [l’ultima release](https://github.com/somotechsrl/Fieldbus-Tookit/relea
 
 Il runtime è incluso. Non occorre installare Python, Docker o NoWireOS sul computer dell’operatore. L’interfaccia si apre nel browser e comunica con il processo locale su `127.0.0.1`.
 
-Su Linux, l’accesso alle porte seriali richiede il gruppo `dialout`; dopo l’aggiunta al gruppo, uscire e rientrare nella sessione. Modbus TCP non richiede un adattatore USB.
+Modbus TCP non richiede un adattatore USB.
+
+## Porte seriali su Linux
+
+Se l’app si apre ma la seriale non funziona, controlla il gruppo della porta e confronta i gruppi configurati per l’utente con quelli attivi nella sessione. Per esempio, con un adattatore su `/dev/ttyUSB0`:
+
+```sh
+stat -c '%A %U %G %n' /dev/ttyUSB0
+id -nG "$(id -un)"
+id -nG
+```
+
+Se la porta appartiene a `dialout` e il gruppo compare solo nel primo comando `id`, esci dalla sessione grafica, rientra e riapri l’app dal menu. Per avviarla subito con il gruppo già assegnato all’utente:
+
+```sh
+sg dialout -c /opt/fieldbus-toolkit/Fieldbus-Toolkit
+```
+
+Per applicare lo stesso avvio al collegamento del menu del tuo utente, con il pacchetto Linux 0.1.4:
+
+```sh
+applications_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+mkdir -p "$applications_dir"
+launcher="$applications_dir/fieldbus-toolkit.desktop"
+if [ ! -e "$launcher" ]; then
+    sed 's|^Exec=.*|Exec=/usr/bin/sg dialout -c /opt/fieldbus-toolkit/Fieldbus-Toolkit|' \
+        /usr/share/applications/fieldbus-toolkit.desktop > "$launcher"
+fi
+```
+
+Se esiste già un collegamento personale, aggiorna la sua riga `Exec=` con il valore mostrato nel comando. Apri **Fieldbus Toolkit** dal menu e seleziona **Aggiorna porte** nella nuova scheda del browser.
+
+## Note sulle release
 
 Dalla versione 0.1.2 programma e pacchetti hanno lo stesso numero di versione. Il numero viene incrementato automaticamente durante la preparazione di ogni nuova release.
 
