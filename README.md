@@ -16,6 +16,12 @@ Modbus TCP non richiede un adattatore USB.
 
 ## Porte seriali su Linux
 
+Da **0.1.5**, il pacchetto Linux assegna automaticamente l’accesso agli adattatori seriali USB (`ttyUSB*` e `ttyACM*`) alla sessione desktop locale attiva, indipendentemente da marca e modello, tramite udev e systemd-logind. La regola viene applicata anche alle porte già collegate e resta valida dopo riconnessione USB, riavvio e logout/login. Le sessioni SSH o senza desktop richiedono i permessi del gruppo della porta (di solito `dialout`).
+
+### Versioni precedenti e sessioni senza desktop
+
+Le indicazioni manuali seguenti riguardano soprattutto le versioni fino alla 0.1.4 e gli avvii senza una sessione desktop locale attiva. Con la 0.1.5 su desktop non occorre modificare il collegamento del menu.
+
 Se l’app si apre ma la seriale non funziona, controlla il gruppo della porta e confronta i gruppi configurati per l’utente con quelli attivi nella sessione. Per esempio, con un adattatore su `/dev/ttyUSB0`:
 
 ```sh
